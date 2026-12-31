@@ -14,10 +14,13 @@
   let ignoreClickUntil = 0;
 
   function resetGesture() {
+    document.removeEventListener('touchmove', onTouchMove);
+    if (gesture?.dragging) {
+      root.classList.remove('mobile-drawer-dragging');
+      drawer.style.removeProperty('transform');
+      backdrop.style.removeProperty('opacity');
+    }
     gesture = null;
-    root.classList.remove('mobile-drawer-dragging');
-    root.style.removeProperty('--drawer-drag-x');
-    root.style.removeProperty('--drawer-drag-opacity');
   }
 
   function setOpen(value, restoreFocus = true) {
@@ -29,6 +32,7 @@
       drawer.setAttribute('role', 'dialog');
       drawer.setAttribute('aria-modal', 'true');
       drawer.setAttribute('aria-labelledby', 'mobile-drawer-title');
+      window.dispatchEvent(new Event('portfolio:drawer-open'));
       closeButton.focus({ preventScroll: true });
     } else {
       drawer.removeAttribute('role');
@@ -101,9 +105,11 @@
     if (opened && !drawer.contains(target) && target !== backdrop) return;
     gesture = { id: touch.identifier, x: touch.clientX, y: touch.clientY,
       start: performance.now(), dx: 0, dragging: false, wasOpen: opened };
+    // Only intercept motion while deciding whether the touch is a horizontal drawer gesture.
+    document.addEventListener('touchmove', onTouchMove, { passive: false });
   }, { passive: true });
 
-  document.addEventListener('touchmove', event => {
+  function onTouchMove(event) {
     if (!gesture) return;
     if (event.touches.length !== 1) { resetGesture(); return; }
     const touch = event.touches[0];
@@ -122,9 +128,10 @@
     gesture.dx = dx;
     const width = drawer.getBoundingClientRect().width || 320;
     const progress = Math.max(0, Math.min(1, (gesture.wasOpen ? 1 : 0) + dx / width));
-    root.style.setProperty('--drawer-drag-x', ((progress - 1) * 100) + '%');
-    root.style.setProperty('--drawer-drag-opacity', String(progress));
-  }, { passive: false });
+    // Update the two composited elements, not inherited variables on the entire page.
+    drawer.style.transform = 'translate3d(' + ((progress - 1) * 100) + '%,0,0)';
+    backdrop.style.opacity = String(progress);
+  }
 
   document.addEventListener('touchend', event => {
     if (!gesture || !Array.from(event.changedTouches).some(touch => touch.identifier === gesture.id)) return;

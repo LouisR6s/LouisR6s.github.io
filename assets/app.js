@@ -119,7 +119,11 @@ function updateActiveNav() {
 
 navLinks.forEach(link => link.addEventListener("click", () => setActiveNav(link)));
 let navFrame;
+const navMobile = window.matchMedia("(max-width: 700px), (max-width: 900px) and (max-height: 500px)");
+window.addEventListener("portfolio:drawer-open", updateActiveNav);
 window.addEventListener("scroll", () => {
+  // The mobile navigation is hidden while scrolling: defer these layout reads until it opens.
+  if (navMobile.matches && !document.documentElement.classList.contains("mobile-drawer-open")) return;
   if (!navFrame) navFrame = requestAnimationFrame(() => {
     navFrame = null;
     updateActiveNav();
@@ -509,6 +513,7 @@ standbyDeck.querySelector(".standby-close").addEventListener("click", () => { st
   }, { passive: eventName !== "keydown" });
 });
 document.addEventListener("pointermove", event => {
+  if (event.pointerType === "touch") return; // touchstart already reset the standby timer
   if (slideshowActive && standbyDeck.contains(event.target)) { stopSlideshow(); scheduleStandbyMode(); return; }
   if (!slideshowActive) scheduleStandbyMode();
 }, { passive: true });

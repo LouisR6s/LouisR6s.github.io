@@ -86,24 +86,24 @@
     color: var(--ink);
     background: var(--drawer-surface);
     box-shadow: 12px 0 36px rgba(0, 0, 0, .14);
-    transform: translateX(-105%);
+    transform: translate3d(-105%, 0, 0);
     visibility: hidden;
     pointer-events: none;
     transition: transform .32s cubic-bezier(.22,.75,.22,1), visibility .32s step-end;
   }
   html.mobile-drawer-open .site-header {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
     visibility: visible;
     pointer-events: auto;
     transition: transform .32s cubic-bezier(.22,.75,.22,1);
   }
   html.mobile-drawer-dragging .site-header {
-    transform: translateX(var(--drawer-drag-x, -100%));
+    transform: translate3d(-100%, 0, 0);
     visibility: visible;
     transition: none;
   }
   html.mobile-drawer-dragging .mobile-drawer-backdrop {
-    opacity: var(--drawer-drag-opacity, 0);
+    opacity: 0;
     visibility: visible;
     transition: none;
   }
@@ -148,7 +148,7 @@
     position: static;
     width: 100%;
     max-height: none;
-    gap: 3px;
+    gap: 1px;
     padding: 3px;
     overflow: visible;
     background: transparent;
@@ -167,7 +167,7 @@
     gap: 13px;
     width: 100%;
     height: auto;
-    min-height: 45px;
+    min-height: 44px;
     padding: 10px 12px;
     border: 0;
     border-radius: 12px;
@@ -221,8 +221,10 @@
     }
     html.mobile-drawer-ready .site-header, .mobile-drawer-ready .mobile-drawer-toggle {
       background: var(--drawer-glass);
-      -webkit-backdrop-filter: blur(22px) saturate(135%);
-      backdrop-filter: blur(22px) saturate(135%);
+      /* The backdrop already blurs the page beneath the translucent drawer.
+         Do not blur the same pixels twice or continuously blur while scrolling. */
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
   }
   @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
