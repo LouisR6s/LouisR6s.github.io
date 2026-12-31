@@ -89,8 +89,15 @@
         event.touches.length !== 1) { resetGesture(); return; }
     const touch = event.touches[0];
     const target = event.target;
-    // Leave horizontal carousels, inputs and normal vertical scrolling alone.
-    if (!opened && (touch.clientX > 48 || target.closest('input, textarea, select, [contenteditable="true"], .skill-tabs'))) return;
+    // A rightward swipe can start anywhere on the page, not just at the edge.
+    // Native controls and genuinely scrollable horizontal regions retain their gestures.
+    if (!opened) {
+      if (target.closest('input, textarea, select, [contenteditable="true"]')) return;
+      for (let node = target; node && node !== document.body; node = node.parentElement) {
+        const overflow = getComputedStyle(node).overflowX;
+        if ((overflow === 'auto' || overflow === 'scroll') && node.scrollWidth > node.clientWidth + 2) return;
+      }
+    }
     if (opened && !drawer.contains(target) && target !== backdrop) return;
     gesture = { id: touch.identifier, x: touch.clientX, y: touch.clientY,
       start: performance.now(), dx: 0, dragging: false, wasOpen: opened };
@@ -126,7 +133,11 @@
     const distance = Math.abs(gesture.dx);
     const velocity = distance / Math.max(1, performance.now() - gesture.start);
     const directed = gesture.wasOpen ? gesture.dx < 0 : gesture.dx > 0;
-    const commit = directed && (distance > 95 || (distance > 36 && velocity > .45));
+    // A swipe starting near the right side has less room to travel.
+    const available = Math.max(0, window.innerWidth - gesture.x);
+    const threshold = gesture.wasOpen ? 95 : Math.max(24, Math.min(95, available * .55));
+    const flickThreshold = Math.min(36, threshold);
+    const commit = directed && (distance >= threshold || (distance >= flickThreshold && velocity > .45));
     const next = commit ? !gesture.wasOpen : gesture.wasOpen;
     ignoreClickUntil = performance.now() + 350;
     resetGesture();
