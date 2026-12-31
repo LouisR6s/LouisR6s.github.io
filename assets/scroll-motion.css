@@ -3,40 +3,33 @@
   opacity: 1;
   transform: none;
 }
+/* Only compositor-friendly movement and opacity during the scroll.
+   The short spring-like curve settles without bouncing or expensive blur. */
 html.ios-motion-ready .reveal {
-  --motion-distance: 26px;
-  --motion-scale: .975;
+  --motion-distance: 18px;
+  --motion-scale: .988;
+  --motion-curve: cubic-bezier(.18, .8, .2, 1);
   opacity: 0;
   translate: 0 var(--motion-distance);
   scale: var(--motion-scale);
+  transform-origin: center top;
   transition:
-    opacity .45s ease-out var(--reveal-delay, 0ms),
-    translate .72s cubic-bezier(.16, 1, .3, 1) var(--reveal-delay, 0ms),
-    scale .72s cubic-bezier(.16, 1, .3, 1) var(--reveal-delay, 0ms),
+    opacity .32s ease-out var(--reveal-delay, 0ms),
+    translate .54s var(--motion-curve) var(--reveal-delay, 0ms),
+    scale .54s var(--motion-curve) var(--reveal-delay, 0ms),
     transform .2s ease, box-shadow .2s ease;
 }
-html.ios-motion-ready .reveal:is(.section-heading, .hero-copy) {
-  filter: blur(2px);
-  transition:
-    opacity .45s ease-out var(--reveal-delay, 0ms),
-    translate .72s cubic-bezier(.16, 1, .3, 1) var(--reveal-delay, 0ms),
-    scale .72s cubic-bezier(.16, 1, .3, 1) var(--reveal-delay, 0ms),
-    filter .5s ease-out var(--reveal-delay, 0ms);
-}
-/* Do not animate backwards from the visible no-JS fallback during initialization. */
 html.ios-motion-ready .reveal:not(.visible):not(:focus-within) { transition: none; }
 html.ios-motion-ready .reveal.visible,
 html.ios-motion-ready .reveal:focus-within {
   opacity: 1;
   translate: 0 0;
   scale: 1;
-  filter: none;
 }
-/* Keep the clickable focus target immediately visible for keyboard users. */
 html.ios-motion-ready .reveal:focus-within { transition: none; }
-html.ios-motion-ready .hero-copy { --motion-distance: 22px; --motion-scale: .985; }
-html.ios-motion-ready .identity-card { --motion-distance: 20px; --motion-scale: .98; }
-html.ios-motion-ready .section-heading { --motion-distance: 30px; --motion-scale: .99; }
+html.ios-motion-ready .hero-copy { --motion-distance: 16px; --motion-scale: .99; }
+html.ios-motion-ready .identity-card { --motion-distance: 16px; --motion-scale: .99; }
+html.ios-motion-ready .section-heading { --motion-distance: 20px; --motion-scale: .995; }
 
 .recruiter-entry {
   border-color: var(--accent);
@@ -45,8 +38,16 @@ html.ios-motion-ready .section-heading { --motion-distance: 30px; --motion-scale
 .recruiter-entry span { color: var(--accent); }
 html .progress-rail .recruiter-nav-link { color: var(--accent); }
 @media (max-width: 700px), (max-width: 900px) and (max-height: 500px) {
-  html.ios-motion-ready .reveal { --motion-distance: 20px; --motion-scale: .985; }
-  html.ios-motion-ready .section-heading { --motion-distance: 24px; }
+  html.ios-motion-ready .reveal { --motion-distance: 14px; --motion-scale: .992; }
+  html.ios-motion-ready .section-heading { --motion-distance: 16px; }
+  /* Recreating real-time blur for every scrolling card is expensive on phones.
+     The gradients and translucent tint remain; the navigation drawer's own blur is unchanged. */
+  html :is(.stat-card:not(.stat-card-accent), .skill-tabs button, .skill-panel,
+    .project-card:not(.project-featured), .certification-card:not(.certification-toeic),
+    .github-preview, .passion-card) {
+    --glass-filter: none;
+  }
+  .portrait-wrap img { will-change: auto; }
   html.mobile-drawer-ready .progress-rail a.recruiter-nav-link {
     margin-top: 5px;
     color: var(--ink);
@@ -56,12 +57,10 @@ html .progress-rail .recruiter-nav-link { color: var(--accent); }
 }
 @media (prefers-reduced-motion: reduce) {
   html.ios-motion-ready .reveal,
-  html.ios-motion-ready .reveal.visible,
-  html.ios-motion-ready .reveal:is(.section-heading, .hero-copy) {
+  html.ios-motion-ready .reveal.visible {
     opacity: 1;
     translate: none;
     scale: none;
-    filter: none;
     transition: none;
   }
 }

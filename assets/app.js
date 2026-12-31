@@ -100,7 +100,10 @@ const trackedSections = navLinks
   .map(link => ({ link, section: document.querySelector(link.getAttribute("href")) }))
   .filter(item => item.section);
 
+let activeNavLink = navLinks.find(item => item.getAttribute("aria-current") === "location");
 function setActiveNav(link) {
+  if (activeNavLink === link) return;
+  activeNavLink = link;
   navLinks.forEach(item => {
     if (item === link) item.setAttribute("aria-current", "location");
     else item.removeAttribute("aria-current");
@@ -245,10 +248,10 @@ if ("IntersectionObserver" in window && !revealMotion.matches) {
       entry.target.classList.add("visible");
       observer.unobserve(entry.target);
     }
-  }), { threshold: .06, rootMargin: "0px 0px -24px 0px" });
+  }), { threshold: 0, rootMargin: "0px 0px 48px 0px" });
   revealElements.forEach(element => {
     const siblings = [...element.parentElement.children].filter(child => child.classList.contains("reveal"));
-    element.style.setProperty("--reveal-delay", Math.min(3, siblings.indexOf(element)) * 55 + "ms");
+    element.style.setProperty("--reveal-delay", Math.min(2, siblings.indexOf(element)) * 24 + "ms");
     observer.observe(element);
   });
   document.documentElement.classList.add("ios-motion-ready");
@@ -267,15 +270,16 @@ const portraitImage = document.querySelector(".portrait-wrap img");
 const hero = document.querySelector(".hero");
 if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   let portraitFrame;
+  const portraitMobile = window.matchMedia("(max-width: 700px), (max-width: 900px) and (max-height: 500px)");
   const updatePortraitBlur = () => {
     portraitFrame = undefined;
-    const progress = window.matchMedia("(max-width: 700px), (max-width: 900px) and (max-height: 500px)").matches
+    const progress = portraitMobile.matches
       ? 0
       : Math.min(Math.max(window.scrollY / (hero.offsetHeight * .72), 0), 1);
     portraitImage.style.setProperty("--portrait-blur", `${(progress * 8).toFixed(2)}px`);
   };
   window.addEventListener("scroll", () => {
-    if (!portraitFrame) portraitFrame = requestAnimationFrame(updatePortraitBlur);
+    if (!portraitMobile.matches && !portraitFrame) portraitFrame = requestAnimationFrame(updatePortraitBlur);
   }, { passive: true });
   window.addEventListener("resize", updatePortraitBlur);
   updatePortraitBlur();
