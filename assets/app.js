@@ -236,10 +236,31 @@ document.querySelector("#terminal-command-form").addEventListener("submit", even
   terminalTranscript.scrollTop = terminalTranscript.scrollHeight;
 });
 
-const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-  if (entry.isIntersecting) { entry.target.classList.add("visible"); observer.unobserve(entry.target); }
-}), { threshold: .12 });
-document.querySelectorAll(".reveal").forEach(element => observer.observe(element));
+// iOS-style one-time entrances: animate once, preserve fast scrolling and reduced motion.
+const revealElements = [...document.querySelectorAll(".reveal")];
+const revealMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+if ("IntersectionObserver" in window && !revealMotion.matches) {
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("visible");
+      observer.unobserve(entry.target);
+    }
+  }), { threshold: .06, rootMargin: "0px 0px -24px 0px" });
+  revealElements.forEach(element => {
+    const siblings = [...element.parentElement.children].filter(child => child.classList.contains("reveal"));
+    element.style.setProperty("--reveal-delay", Math.min(3, siblings.indexOf(element)) * 55 + "ms");
+    observer.observe(element);
+  });
+  document.documentElement.classList.add("ios-motion-ready");
+  revealMotion.addEventListener("change", event => {
+    if (!event.matches) return;
+    document.documentElement.classList.remove("ios-motion-ready");
+    observer.disconnect();
+    revealElements.forEach(element => element.classList.add("visible"));
+  });
+} else {
+  revealElements.forEach(element => element.classList.add("visible"));
+}
 document.querySelector("#year").textContent = new Date().getFullYear();
 
 const portraitImage = document.querySelector(".portrait-wrap img");

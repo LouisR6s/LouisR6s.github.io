@@ -1,0 +1,67 @@
+/* Progressive enhancement: content remains readable without JS or with reduced motion. */
+.reveal {
+  opacity: 1;
+  transform: none;
+}
+html.ios-motion-ready .reveal {
+  --motion-distance: 26px;
+  --motion-scale: .975;
+  opacity: 0;
+  translate: 0 var(--motion-distance);
+  scale: var(--motion-scale);
+  transition:
+    opacity .45s ease-out var(--reveal-delay, 0ms),
+    translate .72s cubic-bezier(.16, 1, .3, 1) var(--reveal-delay, 0ms),
+    scale .72s cubic-bezier(.16, 1, .3, 1) var(--reveal-delay, 0ms),
+    transform .2s ease, box-shadow .2s ease;
+}
+html.ios-motion-ready .reveal:is(.section-heading, .hero-copy) {
+  filter: blur(2px);
+  transition:
+    opacity .45s ease-out var(--reveal-delay, 0ms),
+    translate .72s cubic-bezier(.16, 1, .3, 1) var(--reveal-delay, 0ms),
+    scale .72s cubic-bezier(.16, 1, .3, 1) var(--reveal-delay, 0ms),
+    filter .5s ease-out var(--reveal-delay, 0ms);
+}
+/* Do not animate backwards from the visible no-JS fallback during initialization. */
+html.ios-motion-ready .reveal:not(.visible):not(:focus-within) { transition: none; }
+html.ios-motion-ready .reveal.visible,
+html.ios-motion-ready .reveal:focus-within {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  filter: none;
+}
+/* Keep the clickable focus target immediately visible for keyboard users. */
+html.ios-motion-ready .reveal:focus-within { transition: none; }
+html.ios-motion-ready .hero-copy { --motion-distance: 22px; --motion-scale: .985; }
+html.ios-motion-ready .identity-card { --motion-distance: 20px; --motion-scale: .98; }
+html.ios-motion-ready .section-heading { --motion-distance: 30px; --motion-scale: .99; }
+
+.recruiter-entry {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.recruiter-entry span { color: var(--accent); }
+html .progress-rail .recruiter-nav-link { color: var(--accent); }
+@media (max-width: 700px), (max-width: 900px) and (max-height: 500px) {
+  html.ios-motion-ready .reveal { --motion-distance: 20px; --motion-scale: .985; }
+  html.ios-motion-ready .section-heading { --motion-distance: 24px; }
+  html.mobile-drawer-ready .progress-rail a.recruiter-nav-link {
+    margin-top: 5px;
+    color: var(--ink);
+    background: var(--drawer-active);
+  }
+  html.mobile-drawer-ready .progress-rail a.recruiter-nav-link svg { color: var(--accent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.ios-motion-ready .reveal,
+  html.ios-motion-ready .reveal.visible,
+  html.ios-motion-ready .reveal:is(.section-heading, .hero-copy) {
+    opacity: 1;
+    translate: none;
+    scale: none;
+    filter: none;
+    transition: none;
+  }
+}
